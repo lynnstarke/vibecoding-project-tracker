@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import TaskDialog from './TaskDialog.jsx';
 
 /**
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M5  crud-modal    : add the "+" button modal and the edit-on-click modal.
  *   - M6  tag-style     : feature vs. bug color coding (uses DESIGN.md §2 colors).
  *   - M7  task-owner    : assignee badge (you or an AI teammate) + "Hand off to..." dropdown.
  *   - M8  due-tint      : color cards by due date (uses DESIGN.md §2 due-state colors).
@@ -111,20 +111,65 @@ const SAMPLE_TASKS = [
 ];
 
 export default function App() {
-  const [storedTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
+  const [storedTasks, setStoredTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
+  const [editor, setEditor] = useState(null);
+  const addTaskButton = useRef(null);
   const tasks = Array.isArray(storedTasks) ? storedTasks : SAMPLE_TASKS;
+
+  function saveTask(fields) {
+    const task = editor.task;
+
+    if (!task) {
+      const now = new Date();
+      const createdDate = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-');
+      const id = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+      const newTask = { ...fields, id, createdDate };
+
+      setStoredTasks((previous) => [
+        ...(Array.isArray(previous) ? previous : SAMPLE_TASKS),
+        newTask,
+      ]);
+      return;
+    }
+
+    setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).map(
+      (existing) => existing?.id === task.id ? { ...existing, ...fields } : existing,
+    ));
+
+    if (task.status !== fields.status) {
+      addTaskButton.current?.focus();
+    }
+  }
+
+  function deleteTask() {
+    setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).filter(
+      (task) => task?.id !== editor.task.id,
+    ));
+    addTaskButton.current?.focus();
+  }
 
   return (
     <div className="min-h-screen px-4 py-8 sm:px-8 sm:py-12">
       <main className="mx-auto max-w-6xl rounded-[1.75rem] border border-brand-primary/[.15] bg-surface-card/25 p-5 sm:p-8 lg:p-10">
-        <header className="mb-6 border-b border-brand-primary/20 pb-5">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-brand-primary/20 pb-5">
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-brand-primary sm:text-4xl">
             Prompt Relay
           </h1>
+          <button
+            ref={addTaskButton}
+            type="button"
+            onClick={() => setEditor({ task: null })}
+            className="rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          >
+            + Add task
+          </button>
         </header>
 
         {/* TODO M11: Render the deliverable links above the board. */}
-        {/* TODO M5: Add task creation and editing through the task modal. */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="region" aria-label="Task board">
           {STAGES.map((stage) => {
             const stageTasks = tasks.filter((task) => task?.status === stage.id);
@@ -144,12 +189,15 @@ export default function App() {
                 {stageTasks.length > 0 ? (
                   <ul className="space-y-2">
                     {stageTasks.map((task) => (
-                      <li
-                        key={task.id}
-                        className="min-h-24 break-words rounded-[10px] border border-brand-primary/[.15] bg-surface-card px-3 py-3"
-                      >
-                        <h3 className="text-sm font-semibold">{task.title}</h3>
-                        <p className="mt-2 text-xs text-text-muted">{task.assignee}</p>
+                      <li key={task.id}>
+                        <button
+                          type="button"
+                          onClick={() => setEditor({ task })}
+                          className="flex min-h-24 w-full flex-col items-start break-words rounded-[10px] border border-brand-primary/[.15] bg-surface-card p-3 text-left hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+                        >
+                          <span className="w-full text-sm font-semibold">{task.title}</span>
+                          <span className="mt-2 w-full text-xs text-text-muted">{task.assignee}</span>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -163,6 +211,16 @@ export default function App() {
           })}
         </div>
       </main>
+      {editor && (
+        <TaskDialog
+          task={editor.task}
+          stages={STAGES}
+          teammates={TEAM}
+          onClose={() => setEditor(null)}
+          onSave={saveTask}
+          onDelete={deleteTask}
+        />
+      )}
     </div>
   );
 }
