@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import CopyContextButton from './CopyContextButton.jsx';
+import DeliverableBoard from './DeliverableBoard.jsx';
 import TaskDialog from './TaskDialog.jsx';
 import TaskDueBadge from './TaskDueBadge.jsx';
 import TaskTypeBadge, { getTaskType } from './TaskTypeBadge.jsx';
@@ -9,7 +10,6 @@ import { localTaskDate } from './taskDates.js';
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M11 project-deliverables : the Anchor Board above the Kanban.
  *   - M12 secret-sauce  : the one open-ended thing that makes your tracker yours.
  *
  */
@@ -156,6 +156,7 @@ function TaskCard({ task, now, onEdit, onHandoff }) {
 
 export default function App() {
   const [storedTasks, setStoredTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
+  const [anchors, setAnchors] = useLocalStorage('vibetracker.anchors', []);
   const [editor, setEditor] = useState(null);
   const [handoff, setHandoff] = useState(null);
   const [now, setNow] = useState(Date.now);
@@ -211,6 +212,13 @@ export default function App() {
     }
   }
 
+  function saveDeliverable(anchor) {
+    setAnchors((previous) => [
+      ...(Array.isArray(previous) ? previous : []).filter((item) => item?.id !== anchor.id),
+      anchor,
+    ]);
+  }
+
   function deleteTask() {
     setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).filter(
       (task) => task?.id !== editor.task.id,
@@ -235,7 +243,7 @@ export default function App() {
           </button>
         </header>
 
-        {/* TODO M11: Render the deliverable links above the board. */}
+        <DeliverableBoard anchors={Array.isArray(anchors) ? anchors : []} onSave={saveDeliverable} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="region" aria-label="Task board">
           {STAGES.map((stage) => {
             const stageTasks = tasks.filter((task) => task?.status === stage.id);
