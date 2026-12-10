@@ -8,7 +8,6 @@ import { localTaskDate } from './taskDates.js';
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M9  context       : a curated Context briefing field on the modal.
  *   - M10 copy-prompt   : a "Copy as Prompt Context" button that serializes the task + context.
  *   - M11 project-deliverables : the Anchor Board above the Kanban.
  *   - M12 secret-sauce  : the one open-ended thing that makes your tracker yours.
@@ -25,6 +24,9 @@ import { localTaskDate } from './taskDates.js';
  * @property {string} assignee
  * @property {string|null} dueDate     ISO 'YYYY-MM-DD'
  * @property {string} createdDate      ISO 'YYYY-MM-DD'
+ * @property {string} [context]         Markdown handoff notes
+ * @property {string|null} [contextTool] AI tool last used with the context
+ * @property {string|null} [contextUpdatedAt] ISO timestamp of the last context edit
  */
 
 // The four columns of the board, in render order.
@@ -281,6 +283,7 @@ export default function App() {
       {editor && (
         <TaskDialog
           task={editor.task}
+          now={now}
           stages={STAGES}
           teammates={TEAM}
           onClose={() => setEditor(null)}
