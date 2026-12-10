@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import TaskDialog from './TaskDialog.jsx';
+import TaskTypeBadge, { getTaskType } from './TaskTypeBadge.jsx';
 
 /**
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M6  tag-style     : feature vs. bug color coding (uses DESIGN.md §2 colors).
  *   - M7  task-owner    : assignee badge (you or an AI teammate) + "Hand off to..." dropdown.
  *   - M8  due-tint      : color cards by due date (uses DESIGN.md §2 due-state colors).
  *   - M9  context       : a curated Context briefing field on the modal.
@@ -188,18 +188,24 @@ export default function App() {
                 </h2>
                 {stageTasks.length > 0 ? (
                   <ul className="space-y-2">
-                    {stageTasks.map((task) => (
-                      <li key={task.id}>
-                        <button
-                          type="button"
-                          onClick={() => setEditor({ task })}
-                          className="flex min-h-24 w-full flex-col items-start break-words rounded-[10px] border border-brand-primary/[.15] bg-surface-card p-3 text-left hover:border-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
-                        >
-                          <span className="w-full text-sm font-semibold">{task.title}</span>
-                          <span className="mt-2 w-full text-xs text-text-muted">{task.assignee}</span>
-                        </button>
-                      </li>
-                    ))}
+                    {stageTasks.map((task) => {
+                      const type = getTaskType(task.type);
+                      return (
+                        <li key={task.id}>
+                          <button
+                            type="button"
+                            onClick={() => setEditor({ task })}
+                            className={`flex min-h-24 w-full flex-col items-start break-words rounded-[10px] border-y border-e border-s-[3px] border-y-brand-primary/[.15] border-e-brand-primary/[.15] bg-surface-card p-3 text-left hover:bg-surface-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${type.stripeClass}`}
+                          >
+                            <span className="flex w-full items-start justify-between gap-2">
+                              <span className="min-w-0 text-sm font-semibold">{task.title}</span>
+                              <TaskTypeBadge type={type} />
+                            </span>
+                            <span className="mt-2 w-full text-xs text-text-muted">{task.assignee}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <p className="min-h-24 rounded-[10px] border border-dashed border-brand-primary/25 p-3 text-xs text-text-muted">

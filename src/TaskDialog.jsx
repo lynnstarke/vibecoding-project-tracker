@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import TaskTypeBadge, { getTaskType, TASK_TYPES } from './TaskTypeBadge.jsx';
 
 const fieldClass = 'mt-1 w-full rounded-lg border border-brand-primary/25 bg-surface-card px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 const actionClass = 'rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
@@ -10,6 +11,7 @@ export default function TaskDialog({ task, stages, teammates, onClose, onSave, o
   const deleteButtonRef = useRef(null);
   const keepEditingRef = useRef(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [type, setType] = useState(() => getTaskType(task?.type));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -68,9 +70,12 @@ export default function TaskDialog({ task, stages, teammates, onClose, onSave, o
       }}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-white/80 bg-surface-card p-5 text-text-primary shadow-xl backdrop:bg-brand-primary/40 sm:p-6"
     >
-      <h2 id="task-dialog-title" className="mb-4 font-heading text-xl font-semibold text-brand-primary">
-        {task ? 'Edit task' : 'Add task'}
-      </h2>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="task-dialog-title" className="font-heading text-xl font-semibold text-brand-primary">
+          {task ? 'Edit task' : 'Add task'}
+        </h2>
+        <TaskTypeBadge type={type} />
+      </header>
       <form hidden={confirmingDelete} onSubmit={save} className="space-y-4 text-sm">
         <label className="block font-semibold">
           Title
@@ -95,9 +100,13 @@ export default function TaskDialog({ task, stages, teammates, onClose, onSave, o
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block font-semibold">
             Type
-            <select name="type" defaultValue={task?.type ?? 'feature'} className={fieldClass + ' font-normal'}>
-              <option value="feature">Feature</option>
-              <option value="bug">Bug</option>
+            <select
+              name="type"
+              value={type.id}
+              onChange={(event) => setType(getTaskType(event.target.value))}
+              className={fieldClass + ' font-normal'}
+            >
+              {TASK_TYPES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </label>
           <label className="block font-semibold">
