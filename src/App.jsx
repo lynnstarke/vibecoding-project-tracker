@@ -6,7 +6,6 @@ import TaskTypeBadge, { getTaskType } from './TaskTypeBadge.jsx';
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M7  task-owner    : assignee badge (you or an AI teammate) + "Hand off to..." dropdown.
  *   - M8  due-tint      : color cards by due date (uses DESIGN.md §2 due-state colors).
  *   - M9  context       : a curated Context briefing field on the modal.
  *   - M10 copy-prompt   : a "Copy as Prompt Context" button that serializes the task + context.
@@ -110,11 +109,69 @@ const SAMPLE_TASKS = [
   },
 ];
 
+function TaskCard({ task, onEdit, onHandoff }) {
+  const type = getTaskType(task.type);
+  const assignee = task.assignee?.trim() || 'Unassigned';
+  const initials = assignee.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+
+  return (
+    <li className={`rounded-[10px] border-y border-e border-s-[3px] border-y-brand-primary/[.15] border-e-brand-primary/[.15] bg-surface-card ${type.stripeClass}`}>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="flex min-h-24 w-full flex-col items-start break-words rounded-t-[8px] p-3 text-left hover:bg-surface-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+      >
+        <span className="flex w-full items-start justify-between gap-2">
+          <span className="min-w-0 text-sm font-semibold">{task.title}</span>
+          <TaskTypeBadge type={type} />
+        </span>
+        <span className="mt-3 flex w-full items-center gap-2">
+          <span aria-hidden="true" className="inline-grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-primary/10 text-xs font-semibold text-brand-primary">
+            {initials}
+          </span>
+          <span className="min-w-0 text-xs font-semibold text-text-muted">{assignee}</span>
+        </span>
+      </button>
+      <div className="mx-3 mb-3 border-t border-brand-primary/[.15] pt-2">
+        <select
+          aria-label={`Hand off to… (${task.title})`}
+          value=""
+          onChange={(event) => onHandoff(event.target.value)}
+          className="min-h-8 w-full rounded-md border border-brand-primary/25 bg-surface-card px-2 py-1 text-xs text-brand-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+        >
+          <option value="" disabled>Hand off to…</option>
+          {TEAM.filter((name) => name !== task.assignee).map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </div>
+    </li>
+  );
+}
+
 export default function App() {
   const [storedTasks, setStoredTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
   const [editor, setEditor] = useState(null);
+  const [handoff, setHandoff] = useState(null);
   const addTaskButton = useRef(null);
   const tasks = Array.isArray(storedTasks) ? storedTasks : SAMPLE_TASKS;
+
+  useEffect(() => {
+    if (!handoff) return;
+
+    const timer = window.setTimeout(() => setHandoff(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [handoff]);
+
+  function updateTask(task, fields) {
+    setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).map(
+      (existing) => existing?.id === task.id ? { ...existing, ...fields } : existing,
+    ));
+
+    if (fields.assignee && fields.assignee !== task.assignee) {
+      setHandoff({ name: fields.assignee });
+    }
+  }
 
   function saveTask(fields) {
     const task = editor.task;
@@ -136,9 +193,7 @@ export default function App() {
       return;
     }
 
-    setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).map(
-      (existing) => existing?.id === task.id ? { ...existing, ...fields } : existing,
-    ));
+    updateTask(task, fields);
 
     if (task.status !== fields.status) {
       addTaskButton.current?.focus();
@@ -188,24 +243,14 @@ export default function App() {
                 </h2>
                 {stageTasks.length > 0 ? (
                   <ul className="space-y-2">
-                    {stageTasks.map((task) => {
-                      const type = getTaskType(task.type);
-                      return (
-                        <li key={task.id}>
-                          <button
-                            type="button"
-                            onClick={() => setEditor({ task })}
-                            className={`flex min-h-24 w-full flex-col items-start break-words rounded-[10px] border-y border-e border-s-[3px] border-y-brand-primary/[.15] border-e-brand-primary/[.15] bg-surface-card p-3 text-left hover:bg-surface-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary ${type.stripeClass}`}
-                          >
-                            <span className="flex w-full items-start justify-between gap-2">
-                              <span className="min-w-0 text-sm font-semibold">{task.title}</span>
-                              <TaskTypeBadge type={type} />
-                            </span>
-                            <span className="mt-2 w-full text-xs text-text-muted">{task.assignee}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
+                    {stageTasks.map((task) => (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        onEdit={() => setEditor({ task })}
+                        onHandoff={(assignee) => updateTask(task, { assignee })}
+                      />
+                    ))}
                   </ul>
                 ) : (
                   <p className="min-h-24 rounded-[10px] border border-dashed border-brand-primary/25 p-3 text-xs text-text-muted">
@@ -217,6 +262,13 @@ export default function App() {
           })}
         </div>
       </main>
+      <div role="status" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-5 z-10 flex justify-center">
+        {handoff && (
+          <p className="rounded-full bg-brand-primary px-4 py-2 text-center text-sm font-semibold text-white shadow-md">
+            Task handed off to {handoff.name}.
+          </p>
+        )}
+      </div>
       {editor && (
         <TaskDialog
           task={editor.task}
