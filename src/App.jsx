@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import CopyContextButton from './CopyContextButton.jsx';
 import TaskDialog from './TaskDialog.jsx';
 import TaskDueBadge from './TaskDueBadge.jsx';
 import TaskTypeBadge, { getTaskType } from './TaskTypeBadge.jsx';
@@ -8,7 +9,6 @@ import { localTaskDate } from './taskDates.js';
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M10 copy-prompt   : a "Copy as Prompt Context" button that serializes the task + context.
  *   - M11 project-deliverables : the Anchor Board above the Kanban.
  *   - M12 secret-sauce  : the one open-ended thing that makes your tracker yours.
  *
@@ -136,7 +136,7 @@ function TaskCard({ task, now, onEdit, onHandoff }) {
         </span>
         <TaskDueBadge task={task} now={now} />
       </button>
-      <div className="mx-3 mb-3 border-t border-brand-primary/[.15] pt-2">
+      <div className="mx-3 mb-3 space-y-2 border-t border-brand-primary/[.15] pt-2">
         <select
           aria-label={`Hand off to… (${task.title})`}
           value=""
@@ -148,6 +148,7 @@ function TaskCard({ task, now, onEdit, onHandoff }) {
             <option key={name}>{name}</option>
           ))}
         </select>
+        <CopyContextButton task={task} />
       </div>
     </li>
   );

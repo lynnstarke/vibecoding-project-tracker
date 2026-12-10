@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import CopyContextButton from './CopyContextButton.jsx';
 import TaskTypeBadge, { getTaskType, TASK_TYPES } from './TaskTypeBadge.jsx';
 
 const fieldClass = 'mt-1 w-full rounded-lg border border-brand-primary/25 bg-surface-card px-3 py-2 text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
@@ -181,6 +182,7 @@ export default function TaskDialog({ task, now, stages, teammates, onClose, onSa
                 {AI_TOOLS.map((tool) => <option key={tool}>{tool}</option>)}
               </select>
             </label>
+            <CopyContextButton />
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-brand-primary/[.15] px-5 py-3 sm:px-6">
