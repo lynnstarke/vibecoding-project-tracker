@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import TaskDialog from './TaskDialog.jsx';
+import TaskDueBadge from './TaskDueBadge.jsx';
 import TaskTypeBadge, { getTaskType } from './TaskTypeBadge.jsx';
+import { localTaskDate } from './taskDates.js';
 
 /**
  * Prompt Relay — task board and shared data model.
  *
  * Build sequence in Phase 3:
- *   - M8  due-tint      : color cards by due date (uses DESIGN.md §2 due-state colors).
  *   - M9  context       : a curated Context briefing field on the modal.
  *   - M10 copy-prompt   : a "Copy as Prompt Context" button that serializes the task + context.
  *   - M11 project-deliverables : the Anchor Board above the Kanban.
@@ -74,7 +75,7 @@ const SAMPLE_TASKS = [
     type: 'feature',
     status: 'todo',
     assignee: TEAM[0],
-    dueDate: null,
+    dueDate: localTaskDate(3),
     createdDate: '2026-12-10',
   },
   {
@@ -84,7 +85,7 @@ const SAMPLE_TASKS = [
     type: 'bug',
     status: 'in-progress',
     assignee: TEAM[1],
-    dueDate: null,
+    dueDate: localTaskDate(),
     createdDate: '2026-12-10',
   },
   {
@@ -94,7 +95,7 @@ const SAMPLE_TASKS = [
     type: 'feature',
     status: 'review',
     assignee: TEAM[0],
-    dueDate: null,
+    dueDate: localTaskDate(-1),
     createdDate: '2026-12-10',
   },
   {
@@ -104,12 +105,12 @@ const SAMPLE_TASKS = [
     type: 'feature',
     status: 'done',
     assignee: TEAM[0],
-    dueDate: null,
+    dueDate: localTaskDate(-2),
     createdDate: '2026-12-10',
   },
 ];
 
-function TaskCard({ task, onEdit, onHandoff }) {
+function TaskCard({ task, now, onEdit, onHandoff }) {
   const type = getTaskType(task.type);
   const assignee = task.assignee?.trim() || 'Unassigned';
   const initials = assignee.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -131,6 +132,7 @@ function TaskCard({ task, onEdit, onHandoff }) {
           </span>
           <span className="min-w-0 text-xs font-semibold text-text-muted">{assignee}</span>
         </span>
+        <TaskDueBadge task={task} now={now} />
       </button>
       <div className="mx-3 mb-3 border-t border-brand-primary/[.15] pt-2">
         <select
@@ -153,6 +155,7 @@ export default function App() {
   const [storedTasks, setStoredTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
   const [editor, setEditor] = useState(null);
   const [handoff, setHandoff] = useState(null);
+  const [now, setNow] = useState(Date.now);
   const addTaskButton = useRef(null);
   const tasks = Array.isArray(storedTasks) ? storedTasks : SAMPLE_TASKS;
 
@@ -162,6 +165,16 @@ export default function App() {
     const timer = window.setTimeout(() => setHandoff(null), 4000);
     return () => window.clearTimeout(timer);
   }, [handoff]);
+
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const clock = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(clock);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
 
   function updateTask(task, fields) {
     setStoredTasks((previous) => (Array.isArray(previous) ? previous : SAMPLE_TASKS).map(
@@ -177,12 +190,7 @@ export default function App() {
     const task = editor.task;
 
     if (!task) {
-      const now = new Date();
-      const createdDate = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, '0'),
-        String(now.getDate()).padStart(2, '0'),
-      ].join('-');
+      const createdDate = localTaskDate();
       const id = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
       const newTask = { ...fields, id, createdDate };
 
@@ -247,6 +255,7 @@ export default function App() {
                       <TaskCard
                         key={task.id}
                         task={task}
+                        now={now}
                         onEdit={() => setEditor({ task })}
                         onHandoff={(assignee) => updateTask(task, { assignee })}
                       />
