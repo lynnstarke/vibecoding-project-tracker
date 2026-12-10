@@ -1,14 +1,9 @@
 import { useState, useEffect } from 'react';
 
 /**
- * Vibecoding Project Tracker — starter scaffold.
+ * Prompt Relay — task board and shared data model.
  *
- * This file is intentionally almost empty. The boilerplate (Vite, React,
- * Tailwind) is configured for you, plus a few shared constants and a
- * localStorage helper. Everything visible on screen, you build.
- *
- * Where to start (build sequence in Phase 3):
- *   - M4  data-model    : render the four columns and the task cards below.
+ * Build sequence in Phase 3:
  *   - M5  crud-modal    : add the "+" button modal and the edit-on-click modal.
  *   - M6  tag-style     : feature vs. bug color coding (uses DESIGN.md §2 colors).
  *   - M7  task-owner    : assignee badge (you or an AI teammate) + "Hand off to..." dropdown.
@@ -18,7 +13,6 @@ import { useState, useEffect } from 'react';
  *   - M11 project-deliverables : the Anchor Board above the Kanban.
  *   - M12 secret-sauce  : the one open-ended thing that makes your tracker yours.
  *
- * Search the file for `TODO M<n>` to find the right hook for each milestone.
  */
 
 /**
@@ -42,8 +36,7 @@ export const STAGES = [
   { id: 'done',        label: 'Done' },
 ];
 
-// Replace these placeholders with your name and your AI teammates from PRD §8 before M4.
-// They become the only valid values for `Task.assignee`.
+// These are the valid assignees from PRD §8.
 export const TEAM = ['Lynn Starke', 'Codex'];
 
 /**
@@ -73,44 +66,102 @@ export function useLocalStorage(key, initialValue) {
   return [value, setValue];
 }
 
+/** @type {Task[]} */
+const SAMPLE_TASKS = [
+  {
+    id: 'sample-handoff',
+    title: 'Draft handoff prompts',
+    description: 'Write a short briefing template for handing a task to Codex.',
+    type: 'feature',
+    status: 'todo',
+    assignee: TEAM[0],
+    dueDate: null,
+    createdDate: '2026-12-10',
+  },
+  {
+    id: 'sample-reload',
+    title: 'Keep edits after reload',
+    description: 'Verify that changes to a task survive a browser reload.',
+    type: 'bug',
+    status: 'in-progress',
+    assignee: TEAM[1],
+    dueDate: null,
+    createdDate: '2026-12-10',
+  },
+  {
+    id: 'sample-empty-lanes',
+    title: 'Test empty columns',
+    description: 'Review how the board looks when a stage has no tasks.',
+    type: 'feature',
+    status: 'review',
+    assignee: TEAM[0],
+    dueDate: null,
+    createdDate: '2026-12-10',
+  },
+  {
+    id: 'sample-stages',
+    title: 'Set the board stages',
+    description: 'Use the four stages from the PRD in the agreed order.',
+    type: 'feature',
+    status: 'done',
+    assignee: TEAM[0],
+    dueDate: null,
+    createdDate: '2026-12-10',
+  },
+];
+
 export default function App() {
-  // TODO M4 data-model:
-  //   const [tasks, setTasks] = useLocalStorage('vibetracker.tasks', [/* 3-4 seed tasks */]);
-  //
-  // TODO M5 crud-modal:
-  //   const [editing, setEditing] = useState(null);
-  //
-  // TODO M11 project-deliverables:
-  //   const [anchors, setAnchors] = useLocalStorage('vibetracker.anchors', [...]);
+  const [storedTasks] = useLocalStorage('vibetracker.tasks', SAMPLE_TASKS);
+  const tasks = Array.isArray(storedTasks) ? storedTasks : SAMPLE_TASKS;
 
   return (
-    <div className="min-h-screen p-6">
-      <header className="mb-6 flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Vibecoding Project Tracker
+    <div className="min-h-screen px-4 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto max-w-6xl rounded-[1.75rem] border border-brand-primary/[.15] bg-surface-card/25 p-5 sm:p-8 lg:p-10">
+        <header className="mb-6 border-b border-brand-primary/20 pb-5">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-brand-primary sm:text-4xl">
+            Prompt Relay
           </h1>
-          <p className="text-sm text-slate-500">
-            {/* Replace this line with your tracker name from PRD §11. */}
-            Starter
-          </p>
+        </header>
+
+        {/* TODO M11: Render the deliverable links above the board. */}
+        {/* TODO M5: Add task creation and editing through the task modal. */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="region" aria-label="Task board">
+          {STAGES.map((stage) => {
+            const stageTasks = tasks.filter((task) => task?.status === stage.id);
+
+            return (
+              <section
+                key={stage.id}
+                aria-labelledby={`stage-${stage.id}`}
+                className="min-w-0 rounded-2xl border border-white/80 bg-surface-card/[.55] p-3 backdrop-blur-md"
+              >
+                <h2
+                  id={`stage-${stage.id}`}
+                  className="mb-3 px-1 font-heading text-sm font-semibold"
+                >
+                  {stage.label}
+                </h2>
+                {stageTasks.length > 0 ? (
+                  <ul className="space-y-2">
+                    {stageTasks.map((task) => (
+                      <li
+                        key={task.id}
+                        className="min-h-24 break-words rounded-[10px] border border-brand-primary/[.15] bg-surface-card px-3 py-3"
+                      >
+                        <h3 className="text-sm font-semibold">{task.title}</h3>
+                        <p className="mt-2 text-xs text-text-muted">{task.assignee}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="min-h-24 rounded-[10px] border border-dashed border-brand-primary/25 p-3 text-xs text-text-muted">
+                    No tasks here yet.
+                  </p>
+                )}
+              </section>
+            );
+          })}
         </div>
-      </header>
-
-      {/* TODO M11 project-deliverables: render the Anchor Board (Presentation / Demo / Report / Documentation) above the board. */}
-
-      {/*
-        TODO M4 data-model:
-          Render a Kanban board with the four columns from STAGES.
-          Each column should display the tasks whose status matches its id.
-          Pre-populate 3-4 mock tasks so the board isn't empty on first load.
-
-        TODO M5 crud-modal:
-          Add a "+" button that opens a modal with every Task field.
-          Clicking a card should open the same modal in edit mode.
-      */}
-      <main className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-slate-400">
-        Build the four-column board here · M4
       </main>
     </div>
   );
