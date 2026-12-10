@@ -1,114 +1,90 @@
-# Vibecoding Project Tracker — Design
+# Prompt Relay — Design
 
-**Status:** Hackathon starter design doc · fill in the **`<TODO>`** sections before you tag `design-done`.
-
-**Why this file exists.** This tracker is your tool. It should look like *your* tool — not a generic Kanban with default Tailwind blue. Twenty minutes of design decisions here will be visible on every screen for as long as you use this tracker.
-
-**Who owns this.** You. Fill it in right after (or alongside) the PRD review in M2. Before you start M4 (`data-model`), this file should be filled in and the colors should already be in `tailwind.config.js`.
-
----
+**Status:** Complete for Milestone 3.
 
 ## 1. Mood / vibe
 
-One sentence that captures the feeling the tracker should leave you with.
+Prompt Relay feels calm and airy, with a lavender-to-blush background and frosted surfaces that keep tasks easy to read during a long work session.
 
-`<TODO>`
+The dashboard reference supplied by Lynn informs three choices:
 
-Two or three references that capture the vibe (links to dribbble shots, screenshots of apps you admire, Pinterest boards — anything visual):
+- **Lavender and blush wash.** Keep the color blend on the page behind the board.
+- **Frosted, rounded panels.** Use subtle white edges to group the four stages and deliverable links.
+- **Quiet headings and pill controls.** Use a clean wordmark and one prominent action to add a task.
 
-- `<TODO>`
-- `<TODO>`
-- `<TODO>`
-
-Anti-references — what we are explicitly **not** trying to look like:
-
-- `<TODO>`
+Prefer clear labels and useful task details. Keep ornamental imagery and heavy glow away from the working area.
 
 ## 2. Color palette
-
-These are the colors the build milestones will reference. Once chosen, paste the hex values into `tailwind.config.js` so you and your AI teammates can use Tailwind utility classes (e.g. `bg-brand-primary`, `border-due-warning`).
 
 ### Brand
 
 | Token | Hex | Where it shows up |
 |---|---|---|
-| `brand-primary` | `<TODO>` | Header, "+" button, focus rings |
-| `brand-accent` | `<TODO>` | Highlights, hover states, links |
-| `surface-page` | `<TODO>` | Page background |
-| `surface-card` | `<TODO>` | Card background |
-| `text-primary` | `<TODO>` | Body text |
-| `text-muted` | `<TODO>` | Captions, dates, counts |
+| `brand-primary` | `#493669` | Wordmark, primary action, and focus rings |
+| `brand-accent` | `#704A87` | Links and hover states |
+| `surface-page` | `#EEEAF7` | Solid page fallback under the color wash |
+| `surface-card` | `#FAF7FC` | Opaque task cards and dialogs |
+| `text-primary` | `#2C233A` | Headings, task titles, and body text |
+| `text-muted` | `#5C4E69` | Assignees, dates, and secondary labels |
+| `wash-lavender` | `#C5C6ED` | Soft color at the top right |
+| `wash-blush` | `#EFD2DF` | Soft color at the bottom left |
 
-### Task type (M6 `tag-style`)
+Use translucent versions of the card surface for lane backgrounds and the deliverable row. Keep task cards opaque and use dark text on light surfaces. White text is reserved for the deep-plum primary button.
 
-| Token | Hex | When used |
-|---|---|---|
-| `type-feature` | `<TODO>` | Cards tagged `feature` (accent stripe + icon) |
-| `type-bug` | `<TODO>` | Cards tagged `bug` (accent stripe + icon) |
-
-### Due-date states (M8 `due-tint`)
+### Task type (M6)
 
 | Token | Hex | When used |
 |---|---|---|
-| `due-safe` | `<TODO>` | More than 2 days out |
-| `due-warning` | `<TODO>` | Less than 24 hours |
-| `due-overdue` | `<TODO>` | Past due |
-| `due-neutral` | `<TODO>` | Done (overrides date) |
+| `type-feature` | `#614590` | Violet `Feature` label and icon |
+| `type-bug` | `#9C3759` | Berry `Bug` label and icon |
+
+### Due-date states (M8)
+
+| Token | Hex | When used |
+|---|---|---|
+| `due-safe` | `#37664F` | Task due more than two days out |
+| `due-warning` | `#81520C` | Task due in less than 24 hours |
+| `due-overdue` | `#963650` | Task past its due date |
+| `due-neutral` | `#655970` | Completed task, regardless of due date |
+
+Keep the date visible between these thresholds. Pair any status color with a readable date or label such as “Due today,” “Overdue,” or “Complete.”
 
 ## 3. Typography
 
 | Role | Font | Why |
 |---|---|---|
-| Heading | `<TODO>` | `<TODO one sentence>` |
-| Body | `<TODO>` | `<TODO one sentence>` |
-| Monospace (tags, badges, code) | `<TODO>` | `<TODO one sentence>` |
+| Heading | Geist | Shapes the wordmark and gives each board stage a clear label. |
+| Body | DM Sans | Keeps task titles, forms, and secondary labels readable at compact sizes. |
+| Monospace | IBM Plex Mono | Makes Markdown prompt excerpts and code easy to distinguish. |
 
-Suggested sizes (override only if the design demands it):
-
-- Page title: 24 px / semibold
-- Section header: 16 px / semibold uppercase
-- Card title: 14 px / medium
-- Body: 14 px / regular
-- Caption: 12 px / regular muted
+Use 36 px semibold for the wordmark, 14 px semibold for stage headings, 14 px for task titles and body, and 12 px for captions and prompt excerpts. Use sentence case for interface labels.
 
 ## 4. Component principles
 
-One short sentence per element. These set the tone for the build phase. The modal and the anchor board should both feel like they came from this doc, whichever AI teammate generated them.
-
-- **Cards:** `<TODO>` (e.g. "Light, almost weightless; the only weight is from a 1px border, no shadow except on hover.")
-- **Buttons:** `<TODO>` (e.g. "Solid fill, no gradient, generous padding, rounded-md.")
-- **Modal:** `<TODO>` (e.g. "Centered, max-width-md, slate-900 backdrop at 50% opacity.")
-- **Empty states:** `<TODO>` (e.g. "Dashed border, muted text, never sad.")
-- **Drag affordance (if used):** `<TODO>` (e.g. "None — we use a status dropdown.")
+- **Board and deliverables:** Place the four project links in a frosted row above the four-stage board. Use text to show whether each link has been added.
+- **Cards:** Use a solid pale surface, a subtle 1 px lilac outline, and a 10 px radius. Keep title, type, assignee, and date in predictable positions.
+- **Buttons:** Use a deep-plum pill for the primary action, quieter outlined buttons for secondary actions, and a visible focus ring.
+- **Modal:** Use a pale solid panel with a 16 px radius and a soft plum overlay. Group the Markdown context under its own heading.
+- **Empty states:** Keep the lane visible and show a muted “No tasks here yet.”
+- **Moving tasks:** Use the status dropdown for the first build. Keep the four stage labels consistent in the board and form.
 
 ## 5. Voice / microcopy
 
-Three lines of microcopy that capture the tone of the product. Keep it short — these are the words a stressed user reads at 11pm.
-
 | Where | Text |
 |---|---|
-| "+" button label | `<TODO>` (e.g. "+ Task" or "Add task" or "New") |
-| Empty column placeholder | `<TODO>` (e.g. "Nothing here yet — keep going.") |
-| Toast after "Copy as Prompt Context" | `<TODO>` (e.g. "Copied. Now paste it into the AI.") |
-| Confirm-delete message | `<TODO>` (e.g. "Delete this task? You can't undo.") |
-| Handoff toast (M7 `task-owner`) | `<TODO>` (e.g. "Handed off to {name}. They've got it.") |
+| Add button | + Add task |
+| Empty column | No tasks here yet. |
+| Copy context toast | Prompt context copied. |
+| Confirm delete | Delete this task? You can’t undo this. |
+| Handoff toast | Task handed off to {name}. |
 
 ## 6. Logo / wordmark
 
-The tracker probably doesn't need a logo, but it does need a name and a wordmark style.
-
-- **Product name:** `<TODO>` (match PRD §11 project identity)
-- **Wordmark style:** `<TODO>` (e.g. "Just the name in the heading font, brand-primary color, no icon.")
+- **Product name:** Prompt Relay
+- **Wordmark style:** Geist semibold in deep plum with slightly tightened spacing.
 
 ## 7. Out of scope (this hackathon)
 
-To keep design tight, the following are explicitly not part of `design-done`:
-
-- A dark mode toggle. Pick one mode and ship it.
-- Multiple themes. One brand, applied consistently.
-- Animations beyond a 200 ms fade on toast notifications.
-- A custom icon set. Use [Lucide icons](https://lucide.dev) via Tailwind classes if you need any.
-
----
-
-*DESIGN.md version: hackathon-starter v1*
+- A dark mode toggle or additional themes.
+- Animations beyond a short toast fade.
+- A custom icon set. Use Lucide where an icon clarifies an action or status.
